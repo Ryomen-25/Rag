@@ -12,7 +12,7 @@ base_router = APIRouter(
 
 
 
-# root endpoint
+# root 
 @base_router.get("/")
 async def root():
     app_name = os.getenv("APP_NAME")
