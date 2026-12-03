@@ -6,7 +6,9 @@ from rag.controllers.DataController import DataController
 from rag.controllers.ProjectController import ProjectController
 import aiofiles
 from rag.models.enums.ResponseEnums import ResponseSignal
+import logging
 
+logger = logging.getLogger('uvicorn.error')
 
 data_router = APIRouter(
     prefix="/api/v1/data",
@@ -35,10 +37,20 @@ async def upload_data(project_id: str, file: UploadFile,
         project_id=project_id,
     )
     
-    
-    async with aiofiles.open(file_path, "wb") as f:
-        while chunck := await file.read(app_settings.FILE_DEFAULT_CHUNCK_SIZE):
-            await f.write(chunck)
+    try:
+        async with aiofiles.open(file_path, "wb") as f:
+            while chunck := await file.read(app_settings.FILE_DEFAULT_CHUNCK_SIZE):
+                 await f.write(chunck)
+    except Exception as e:
+        
+        logger.error(f"Error while uploading file: {e}")
+        
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "signal": ResponseSignal.FILE_UPLOAD_FAIL.value
+            }
+        )
             
         return JSONResponse(
             content={
