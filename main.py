@@ -1,12 +1,11 @@
 from fastapi import FastAPI
+from dotenv import load_dotenv
+load_dotenv(".env")
 
+
+from routes import base
 
 
 app = FastAPI()
 
-
-@app.get("/")
-async def root():
-    return {
-        "health": "app is working"
-    }
+app.include_router(base.base_router)
