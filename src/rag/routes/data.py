@@ -92,15 +92,7 @@ async def process_endpoint(request: Request, project_id:str, process_request: Pr
         project_id=project_id
     )
     
-    chunk_model = ChunkModel(
-            db_client=request.app.db_client
-        )
     
-    if do_reset == 1:
-        
-        chunk_model.delete_chunks_by_project_id(
-            project_id=project.id
-        )
         
     
     process_controller = ProcessController(project_id=project_id)
@@ -134,8 +126,15 @@ async def process_endpoint(request: Request, project_id:str, process_request: Pr
         for i, chunk in enumerate(file_chunks)
     ]
     
-    
-    
+    chunk_model = ChunkModel(
+                db_client=request.app.db_client
+            )
+        
+    if do_reset == 1:
+            
+        _ = await chunk_model.delete_chunks_by_project_id(
+            project_id=project.id
+         )
     
     no_records =await chunk_model.insert_many_chunks(chunks=file_chunks_records)
     
