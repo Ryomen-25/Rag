@@ -83,7 +83,7 @@ async def process_endpoint(request: Request, project_id:str, process_request: Pr
     file_id = process_request.file_id
     chunk_size = process_request.chunk_size
     overlap_size = process_request.overlap_size
-    
+    do_reset = process_request.do_reset
     project_model = ProjectModel(
         db_client=request.app.db_client
     )
@@ -92,9 +92,20 @@ async def process_endpoint(request: Request, project_id:str, process_request: Pr
         project_id=project_id
     )
     
+    chunk_model = ChunkModel(
+            db_client=request.app.db_client
+        )
+    
+    if do_reset == 1:
+        
+        chunk_model.delete_chunks_by_project_id(
+            project_id=project.id
+        )
+        
+    
     process_controller = ProcessController(project_id=project_id)
     
-    file_content = process_controller.get_file_content(file_id=file_id)
+    file_content =  process_controller.get_file_content(file_id=file_id)
     
     file_chunks = process_controller.process_file_content(
         file_content=file_content,
@@ -123,14 +134,18 @@ async def process_endpoint(request: Request, project_id:str, process_request: Pr
         for i, chunk in enumerate(file_chunks)
     ]
     
-    chunk_model = ChunkModel(
-        db_client=request.app.db_client
+    
+    
+    
+    no_records =await chunk_model.insert_many_chunks(chunks=file_chunks_records)
+    
+    return JSONResponse(
+        content={
+            "signal": ResponseSignal.PROCESSING_SUCCESS.value,
+            "inserted_chunks": no_records
+        }
+        
     )
-    
-    
-    no_records = chunk_model.insert_many_chunks(chunks=file_chunks_records)
-    
-    return no_records
                           
                           
 
