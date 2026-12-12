@@ -45,8 +45,16 @@ class ProjectModel(BaseDataModel):
             total_pages += 1
             
             
-        self.collection.find().skip( (page - 1) * page_size).limit(page_size)
-        
+        cursor = self.collection.find().skip( (page - 1) * page_size).limit(page_size)
+        documents = list(cursor)
+        projects = []
+        async for document in cursor:
+            projects.append(
+                Project(**document)
+            )
+            
+        return projects, total_pages
+            
         
     
     
