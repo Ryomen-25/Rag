@@ -12,7 +12,7 @@ class ChunkModel(BaseDataModel):
         
     async def create_chunk(self, chunk: DataChunk):
         """ Inserts chunks as dictionary into db """
-        result = await self.collection.insert_one(chunk.dict())
+        result = await self.collection.insert_one(chunk.dict(by_alias=True, exclude_unset=True))
         chunk._id = result.inserted_id
         return chunk
     
@@ -33,7 +33,7 @@ class ChunkModel(BaseDataModel):
             batch = chunks[i:i+batch_size]
             
             operations = [
-                InsertOne(chunk.dict())
+                InsertOne(chunk.dict(by_alias=True, exclude_unset=True))
                 for chunk in batch
             ]
             
